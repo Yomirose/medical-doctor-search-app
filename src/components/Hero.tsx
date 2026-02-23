@@ -1,12 +1,14 @@
 "use client";
-
 import { useState } from "react";
 import Image from "next/image";
 import NameIcon from "../assets/name.svg";
 import LocationIcon from "../assets/location.svg";
-import Vector from "../assets/Vector 5.svg";
 import Doctor from "../assets/doctor.png";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
+import Project from "../components/Project";
+import Cards from "../components/Cards";
+import About from "../components/About";
+
 
 const doctors = ["Dr. John Doe", "Dr. Mary Smith", "Dr. Alex Johnson"];
 const locations = ["Lagos", "Abuja", "Ibadan"];
@@ -31,14 +33,24 @@ function Hero() {
           <div className="w-full max-w-xl text-center lg:text-left">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
               Find & Search Your <br />
-              <span className="text-primary">Favourite </span> Doctor
+              <span className="relative inline-block text-primary">
+                Favourite
+                <svg
+                  className="absolute left-0 -bottom-4 w-full h-6"
+                  viewBox="0 0 200 40"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M5 25 Q100 5 195 25"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    fill="transparent"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+              Doctor
             </h1>
-
-            <Image
-              src={Vector}
-              alt="vector"
-              className="mx-11 lg:mx-0 w-30 sm:w-44 lg:w-52 mt-2"
-            />
 
             <p className="text-gray-500 text-sm sm:text-base pt-4">
               Your health questions deserve quick answers.
@@ -48,11 +60,7 @@ function Hero() {
 
             {/* Search Bar */}
             <div
-              className="relative z-10 mt-8 bg-white rounded-2xl sm:rounded-full
-              max-w-[540px] flex flex-col sm:flex-row
-              items-stretch sm:items-center
-              px-4 py-6 sm:py-1 gap-4 shadow-md"
-            >
+              className="relative z-10 mt-8 bg-white rounded-2xl sm:rounded-full max-w-[540px] flex flex-col sm:flex-row items-stretch sm:items-center px-4 py-6 sm:py-1 gap-4 shadow-md">
               {/* Doctor Dropdown */}
               <div className="relative w-full">
                 <button
@@ -66,9 +74,7 @@ function Hero() {
                     </span>
                   </div>
                   <FiChevronDown
-                    className={`transition-transform ${
-                      doctorOpen ? "rotate-180" : ""
-                    }`}
+                    className={doctorOpen ? "transition-transform rotate-180" : "transition-transform"}
                   />
                 </button>
 
@@ -143,7 +149,7 @@ function Hero() {
           </div>
 
           {/* Doctor Image */}
-          <div className="relative lg:absolute lg:right-0 lg:top-0 z-10">
+          <div className="relative overflow-hidden lg:absolute lg:right-0 lg:top-0 z-10">
             <Image
               src={Doctor}
               alt="doctor"
@@ -157,12 +163,7 @@ function Hero() {
       {/* Stats / Timer Section */}
       <div className="relative mt-24">
         <div
-          className="bg-primary text-white flex flex-col sm:flex-row
-          gap-8 sm:gap-12
-          py-8 sm:h-[134px]
-          items-center 
-          px-6 sm:px-32"
-        >
+          className="bg-primary text-white flex flex-col sm:flex-row gap-8 sm:gap-12 py-8 sm:h-[134px] items-center px-6 sm:px-32">
           {[
             { value: "24/7", label: "Online Support" },
             { value: "100+", label: "Doctors" },
@@ -180,8 +181,16 @@ function Hero() {
           ))}
         </div>
       </div>
-    </div>
+
+      {/* Cards Section */}
+      <Cards />
+
+      {/* project section */}
+      <Project />
+
+      {/* About  section */}
+      <About />
+    </div> /* end of the hero div */
   );
 }
-
 export default Hero;
