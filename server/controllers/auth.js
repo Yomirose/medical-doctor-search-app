@@ -1,10 +1,17 @@
 const User = require("../models/User");
 const Doctor = require("../models/Doctor");
 const Patient = require("../models/Patient");
+const bcrypt = require("bcryptjs");
+
 
 async function register(req, res) {
   try {
     const { name, email, password, role } = req.body;
+
+    // Basic validation
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: "All fields are required" });
+    }
 
     // Validate role
     if (!["doctor", "patient"].includes(role)) {
@@ -25,16 +32,20 @@ async function register(req, res) {
     }
 
     //  Check if email exists
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
       return res.status(400).json({ message: "Email already exists" });
     }
 
+    //  Hash password
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
     // Create User
     const newUser = new User({
       name,
-      email,
-      password,
+      email: email.toLowerCase(),
+      password: hashedPassword,
       role,
     });
 
@@ -69,14 +80,17 @@ async function register(req, res) {
       await patient.save();
     }
 
+    // Remove password from response
+    const { password: pwd, ...userWithoutPassword } = savedUser._doc;
+    
     // Response
     res.status(201).json({
       message: "User registered successfully",
-      user: savedUser,
+      user: userWithoutPassword,
     });
 
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(500).json({ message: error.message });
   }
 }
 

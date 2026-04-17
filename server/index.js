@@ -1,4 +1,5 @@
 const express = require("express");
+const cors = require("cors")
 const app =express();
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
@@ -7,14 +8,17 @@ const userRoutes = require("./routes/userRoutes")
 
 dotenv.config();
 
-mongoose
-.connect(process.env.MONGO_URL)
-.then(() => console.log("DB Connection Successfull!"))
+mongoose.connect(process.env.MONGO_URL)
+.then(() => {
+    console.log("DB Connection Successful!");
+    console.log("Connected to:", mongoose.connection.name);
+})
 .catch((err) => {
     console.log(err);
 });
 
 // API
+app.use(cors())
 app.use(express.json());
 app.use("/api", userRoutes)
 

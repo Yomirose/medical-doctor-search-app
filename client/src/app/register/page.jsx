@@ -1,12 +1,15 @@
 "use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Loading from "../../components/Loading";
+import axios from "axios"
 
 function Register() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+
+  // State to track if the user has submitted successfully
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -31,27 +34,47 @@ function Register() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-
-    // For now just log form data and simulate success
-    console.log(formData);
-
-    setTimeout(() => {
-      setLoading(false);
-      router.push("/login");
-    }, 2000);
+  
+    try {
+      const res = await axios.post(
+        "http://localhost:5000/api/register",
+        formData
+      );
+  
+      console.log(res.data);
+  
+      setIsSubmitted(true);
+  
+      setTimeout(() => {
+        router.push("/login");
+      }, 1500);
+  
+    } catch (error) {
+      console.log(error.response?.data);
+      alert(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false); // ALWAYS stop loading
+    }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center mb-6">Register</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Name */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Full Name</label>
+      {/* Success Message */}
+        {isSubmitted && (
+          <div className="bg-green-100 text-green-700 p-3 rounded mb-4 text-center font-medium">
+            You have Successfully Registered
+          </div>
+        )}
+      <h2 className="text-2xl font-bold text-center mb-6">Register</h2>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        
+        {/* Name */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Full Name</label>
             <input
               type="text"
               name="name"
@@ -61,11 +84,11 @@ function Register() {
               className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
               required
             />
-          </div>
+        </div>
 
-          {/* Email */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Email</label>
+        {/* Email */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Email</label>
             <input
               type="email"
               name="email"
@@ -74,12 +97,12 @@ function Register() {
               onChange={handleChange}
               className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
               required
-            />
-          </div>
+                />
+        </div>
 
-          {/* Password */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
+        {/* Password */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Password</label>
             <input
               type="password"
               name="password"
@@ -88,28 +111,28 @@ function Register() {
               onChange={handleChange}
               className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
               required
-            />
-          </div>
+              />
+        </div>
 
-          {/* Role */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Register As</label>
+        {/* Role */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Register As</label>
             <select
               name="role"
               value={formData.role}
               onChange={handleChange}
               className="w-full px-4 py-2 border rounded-lg"
             >
-              <option value="patient">Patient</option>
-              <option value="doctor">Doctor</option>
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor</option>
             </select>
-          </div>
+        </div>
 
-          {/* Doctor-specific fields */}
-          {formData.role === "doctor" && (
-            <>
-              <div>
-                <label className="block text-sm font-medium mb-1">Medical Specialty</label>
+        {/* Doctor-specific fields */}
+        {formData.role === "doctor" && (
+          <>
+            <div>
+              <label className="block text-sm font-medium mb-1">Medical Specialty</label>
                 <input
                   type="text"
                   name="medicalSpecialty"
@@ -119,23 +142,23 @@ function Register() {
                   className="w-full px-4 py-2 border rounded-lg"
                   required
                 />
-              </div>
+             </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Telephone</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Telephone</label>
                 <input
-                  type="text"
-                  name="telephone"
-                  placeholder="Phone number"
-                  value={formData.telephone}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border rounded-lg"
-                  required
+                type="text"
+                name="telephone"
+                placeholder="Phone number"
+                value={formData.telephone}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+                required
                 />
-              </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Address</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Address</label>
                 <input
                   type="text"
                   name="address"
@@ -145,10 +168,10 @@ function Register() {
                   className="w-full px-4 py-2 border rounded-lg"
                   required
                 />
-              </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Opening Hours</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Opening Hours</label>
                 <input
                   type="text"
                   name="openingHours"
@@ -157,11 +180,11 @@ function Register() {
                   onChange={handleChange}
                   className="w-full px-4 py-2 border rounded-lg"
                   required
-                />
-              </div>
+                  />
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Location</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Location</label>
                 <input
                   type="text"
                   name="location"
@@ -171,10 +194,10 @@ function Register() {
                   className="w-full px-4 py-2 border rounded-lg"
                   required
                 />
-              </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Profile Image URL</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Profile Image URL</label>
                 <input
                   type="text"
                   name="image"
@@ -184,10 +207,10 @@ function Register() {
                   className="w-full px-4 py-2 border rounded-lg"
                   required
                 />
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium mb-1">Description (optional)</label>
+            </div>
+                  
+            <div>
+              <label className="block text-sm font-medium mb-1">Description (optional)</label>
                 <textarea
                   name="description"
                   placeholder="Short description about yourself"
@@ -195,10 +218,10 @@ function Register() {
                   onChange={handleChange}
                   className="w-full px-4 py-2 border rounded-lg"
                 />
-              </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Social Link (optional)</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Social Link (optional)</label>
                 <input
                   type="text"
                   name="sameAs"
@@ -207,15 +230,15 @@ function Register() {
                   onChange={handleChange}
                   className="w-full px-4 py-2 border rounded-lg"
                 />
-              </div>
-            </>
-          )}
+            </div>
+          </>
+        )}
 
-          {/* Patient optional fields */}
-          {formData.role === "patient" && (
-            <>
-              <div>
-                <label className="block text-sm font-medium mb-1">Phone (optional)</label>
+        {/* Patient optional fields */}
+        {formData.role === "patient" && (
+          <>
+            <div>
+              <label className="block text-sm font-medium mb-1">Phone (optional)</label>
                 <input
                   type="text"
                   name="phone"
@@ -224,10 +247,10 @@ function Register() {
                   onChange={handleChange}
                   className="w-full px-4 py-2 border rounded-lg"
                 />
-              </div>
+            </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1">Profile Image URL (optional)</label>
+            <div>
+              <label className="block text-sm font-medium mb-1">Profile Image URL (optional)</label>
                 <input
                   type="text"
                   name="profilePic"
@@ -236,18 +259,18 @@ function Register() {
                   onChange={handleChange}
                   className="w-full px-4 py-2 border rounded-lg"
                 />
-              </div>
-            </>
-          )}
+            </div>
+          </>
+        )}
 
-          <button
-            type="submit"
-            className="w-full bg-primary text-white py-2 rounded-lg hover:bg-blue-700 transition flex justify-center"
-            disabled={loading}
-          >
-            {loading ? <Loading /> : "Register"}
-          </button>
-        </form>
+        <button
+          type="submit"
+          className="w-full bg-primary text-white py-2 rounded-lg hover:bg-blue-700 transition flex justify-center"
+          disabled={loading}
+        >
+          {loading ? <Loading /> : "Register"}
+        </button>             
+      </form>
       </div>
     </div>
   );
