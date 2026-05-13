@@ -2,6 +2,9 @@ const User = require("../models/User");
 const Doctor = require("../models/Doctor");
 const Patient = require("../models/Patient");
 const bcrypt = require("bcryptjs");
+const jwt = require('jsonwebtoken');
+const validator = require("validator");
+
 
 
 async function register(req, res) {
@@ -14,7 +17,7 @@ async function register(req, res) {
     }
 
     // Validate role
-    if (!["doctor", "patient"].includes(role)) {
+    if (!["doctor", "patient", "admin"].includes(role)) {
       return res.status(400).json({ message: "Invalid role" });
     }
 
@@ -31,12 +34,28 @@ async function register(req, res) {
       }
     }
 
+
+    //  PASSWORD STRENGTH CHECK 
+
+    if (!validator.isStrongPassword(password, {
+      minLength: 8,
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1
+    })) {
+      return res.status(400).json({
+        message: "Password must be strong (8+ chars, upper, lower, number, symbol)"
+      });
+    }
+
     //  Check if email exists
     const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
       return res.status(400).json({ message: "Email already exists" });
     }
 
+    
     //  Hash password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -85,7 +104,7 @@ async function register(req, res) {
     
     // Response
     res.status(201).json({
-      message: "User registered successfully",
+      message: "You have Successfully Registered",
       user: userWithoutPassword,
     });
 
@@ -94,4 +113,73 @@ async function register(req, res) {
   }
 }
 
-module.exports = register;
+async function loginUser(req, res) {
+  try {
+    const { email, password } = req.body;
+
+    // Find user
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Check password 
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    // ACCESS TOKEN (short life)
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role
+      },
+      process.env.JWT_SECRET_KEY,
+      { expiresIn: "15m" }
+    );
+
+    // REFRESH TOKEN (long life)
+    const refreshToken = jwt.sign(
+      { id: user._id },
+      process.env.REFRESH_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    // ACCESS TOKEN COOKIE
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 15 * 60 * 1000
+    });
+
+    // REFRESH TOKEN COOKIE
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
+    res.status(200).json({
+      message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        role: user.role
+      }
+    });
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}
+
+module.exports = {
+  register,
+  loginUser
+};

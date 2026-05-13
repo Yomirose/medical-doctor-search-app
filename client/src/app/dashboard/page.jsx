@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiCalendar, FiClipboard, FiFileText, FiSearch, FiStar } from "react-icons/fi";
 import Link from "next/link";
-import Loading from "../../components/Loading"
-
+import Loading from "../../components/Loading";
+import axios from "axios";
 
 
 function Dashboard() {
@@ -21,9 +21,32 @@ function Dashboard() {
   }
 
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem("isLoggedIn");
-    if (!isLoggedIn) router.push("/login");
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      router.push("/login");
+    }
   }, []);
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+    try {
+      await axios.post(
+        "http://localhost:5000/api/logout",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        },
+        { withCredentials: true }
+      );
+  
+      router.push("/login");
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const upcomingAppointments = [
     {
@@ -54,10 +77,7 @@ function Dashboard() {
         </h1>
 
         <button
-          onClick={() => {
-            localStorage.removeItem("isLoggedIn");
-            router.push("/");
-          }}
+          onClick={handleLogout}
           className="bg-red-400 text-white px-4 py-2 rounded hover:bg-red-500 transition cursor-pointer"
         >
           Logout

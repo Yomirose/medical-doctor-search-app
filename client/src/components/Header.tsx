@@ -38,7 +38,7 @@ function Header() {
         <nav className="hidden md:flex gap-4 text-xl cursor-pointer">
           <Link href="/" className="text-blue-500 underline hover:text-blue-800">Home</Link>
           <Link href="#">About</Link>
-          <Link href="#">Appointments</Link>
+          <Link href="/login">Appointments</Link>
           <Link href="#">History</Link>
         </nav>
 

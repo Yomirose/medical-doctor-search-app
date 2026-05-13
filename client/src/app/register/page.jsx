@@ -3,13 +3,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Loading from "../../components/Loading";
 import axios from "axios"
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 function Register() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
-  // State to track if the user has submitted successfully
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -37,6 +39,11 @@ function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+
+      // clear old messages
+    setSuccessMessage("");
+    setErrorMessage("");
+
   
     try {
       const res = await axios.post(
@@ -46,7 +53,7 @@ function Register() {
   
       console.log(res.data);
   
-      setIsSubmitted(true);
+      setSuccessMessage(res.data.message);
   
       setTimeout(() => {
         router.push("/login");
@@ -54,7 +61,11 @@ function Register() {
   
     } catch (error) {
       console.log(error.response?.data);
-      alert(error.response?.data?.message || "Something went wrong");
+
+      setErrorMessage(
+        error.response?.data?.message || "Something went wrong"
+      );
+
     } finally {
       setLoading(false); // ALWAYS stop loading
     }
@@ -64,11 +75,18 @@ function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md">
       {/* Success Message */}
-        {isSubmitted && (
+        {successMessage && (
           <div className="bg-green-100 text-green-700 p-3 rounded mb-4 text-center font-medium">
-            You have Successfully Registered
+            {successMessage}
           </div>
         )}
+
+      {/* Error Message */}
+        {errorMessage && (
+          <div className="bg-red-100 text-red-700 p-3 rounded mb-4 text-center font-medium">
+            {errorMessage}
+          </div>
+        )}  
       <h2 className="text-2xl font-bold text-center mb-6">Register</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         
@@ -100,18 +118,31 @@ function Register() {
                 />
         </div>
 
-        {/* Password */}
+      {/* Password */}
         <div>
-          <label className="block text-sm font-medium mb-1">Password</label>
+          <label className="block text-sm font-medium mb-1">
+            Password
+          </label>
+
+          <div className="relative">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               name="password"
               placeholder="Create password"
               value={formData.password}
               onChange={handleChange}
-              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400 outline-none"
+              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400 outline-none pr-16"
               required
-              />
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-blue-600 font-medium"
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
+          </div>
         </div>
 
         {/* Role */}
@@ -263,13 +294,26 @@ function Register() {
           </>
         )}
 
-        <button
-          type="submit"
-          className="w-full bg-primary text-white py-2 rounded-lg hover:bg-blue-700 transition flex justify-center"
-          disabled={loading}
-        >
-          {loading ? <Loading /> : "Register"}
-        </button>             
+        <div className="flex justify-between">
+          <div>
+            <button
+              type="submit"
+              className=" bg-primary text-white py-2  px-4 rounded-lg hover:bg-blue-700 transition "
+              disabled={loading}
+            >
+              {loading ? <Loading /> : "Register"}
+            </button> 
+          </div>  
+
+          <div className="mt-2">
+            <a
+              href="/login"
+              className="bg-primary text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition"
+            >
+              Login
+            </a>       
+          </div>      
+        </div> 
       </form>
       </div>
     </div>
