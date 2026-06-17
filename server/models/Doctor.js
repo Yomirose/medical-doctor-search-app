@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const DoctorSchema = new mongoose.Schema({
+
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
@@ -32,20 +33,64 @@ const DoctorSchema = new mongoose.Schema({
     required: true
   },
 
-  description: {
+  description: String,
+
+  hospitalName: {
+    type: String,
+    required: true
+  },
+
+  licenseNumber: {
+    type: String,
+    required: true,
+    unique: true
+  },
+
+  yearsOfExperience: Number,
+
+  governmentId: {
     type: String
   },
 
+  medicalCertificate: {
+    type: String
+  },
+
+  selfieImage: {
+    type: String
+  },
+
+  isVerified: {
+    type: Boolean,
+    default: false
+  },
+
+  verificationStatus: {
+    type: String,
+    enum: ["pending", "approved", "rejected"],
+    default: "pending"
+  },
+
+  // GEOJSON
+  location: {
+    type: {
+      type: String,
+      enum: ["Point"],
+      default: "Point"
+    },
+
+    coordinates: {
+      type: [Number], // [longitude, latitude]
+      required: true
+    }
+  },
+  
   sameAs: [{
     type: String
   }],
 
-  // 📍 Location for searching doctors nearby
-  location: {
-    type: String,
-    required: true
-  }
-
 }, { timestamps: true });
+
+DoctorSchema.index({ location: "2dsphere" });
 
 module.exports = mongoose.model("Doctor", DoctorSchema);

@@ -17,7 +17,10 @@ const PatientSchema = new mongoose.Schema({
 
   address: {
     type: String
-  }
+  },
+  sameAs: [{
+    type: String
+  }],
 
 }, { timestamps: true });
 

@@ -23,7 +23,10 @@ const UserSchema = new mongoose.Schema({
     type: String,
     enum: ["patient", "doctor" , "admin"],
     required: true
-  }
+  },
+  sameAs: [{
+    type: String
+  }],
 
 }, { timestamps: true });
 

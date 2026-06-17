@@ -6,7 +6,6 @@ const jwt = require('jsonwebtoken');
 const validator = require("validator");
 
 
-
 async function register(req, res) {
   try {
     const { name, email, password, role } = req.body;
@@ -17,8 +16,10 @@ async function register(req, res) {
     }
 
     // Validate role
-    if (!["doctor", "patient", "admin"].includes(role)) {
-      return res.status(400).json({ message: "Invalid role" });
+    if (!["doctor", "patient"].includes(role)) {
+      return res.status(400).json({
+        message: "Invalid role"
+      });
     }
 
     if (role === "doctor") {
@@ -28,12 +29,15 @@ async function register(req, res) {
         !req.body.address ||
         !req.body.openingHours ||
         !req.body.medicalSpecialty ||
-        !req.body.location
+        !req.body.hospitalName ||
+        !req.body.licenseNumber ||
+        !req.body.location ||
+        !req.body.location.coordinates ||
+        req.body.location.coordinates.length !== 2 
       ) {
         return res.status(400).json({ message: "Missing doctor fields" });
       }
     }
-
 
     //  PASSWORD STRENGTH CHECK 
 
@@ -80,8 +84,21 @@ async function register(req, res) {
         openingHours: req.body.openingHours,
         medicalSpecialty: req.body.medicalSpecialty,
         description: req.body.description,
+
+        hospitalName: req.body.hospitalName,
+        licenseNumber: req.body.licenseNumber,
+        yearsOfExperience: req.body.yearsOfExperience,
+
+        governmentId: req.body.governmentId,
+        medicalCertificate: req.body.medicalCertificate,
+        selfieImage: req.body.selfieImage,
+
         sameAs: req.body.sameAs ? [req.body.sameAs] : [],
-        location: req.body.location,
+
+        location: {
+          type: req.body.location.type,
+          coordinates: req.body.location.coordinates
+        },
       });
 
       await doctor.save();

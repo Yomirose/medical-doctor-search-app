@@ -8,6 +8,7 @@ const getAllPatients = require("../controllers/getAllPatients");
 const isAdmin = require("../middleware/isAdmin");
 const protectData = require("../middleware/auth");
 const logoutUser = require("../controllers/logoutUser");
+const searchDoctors = require("../controllers/searchDoctors");
 const rateLimit = require("express-rate-limit");
 
 const loginLimiter = rateLimit({
@@ -25,6 +26,7 @@ router.post("/login", loginLimiter, loginUser);
 router.get("/all", protectData, isAdmin, getAllUser);
 router.get("/doctors", protectData, getAllDoctors);
 router.get("/patients", protectData, getAllPatients);
+router.get("/search-doctors", searchDoctors);
 
 router.delete("/users/:id", protectData, isAdmin, deleteUser)
 

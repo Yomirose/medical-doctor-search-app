@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Loading from "../../components/Loading";
 import axios from "axios"
@@ -11,6 +11,8 @@ function Register() {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [locationReady, setLocationReady] = useState(false);
+  const [locationMessage, setLocationMessage] = useState("");
 
 
   const [formData, setFormData] = useState({
@@ -18,6 +20,7 @@ function Register() {
     email: "",
     password: "",
     role: "patient", // default to patient
+    
     // Doctor fields
     telephone: "",
     address: "",
@@ -25,12 +28,67 @@ function Register() {
     medicalSpecialty: "",
     description: "",
     image: "",
-    location: "",
+
+    hospitalName: "",
+    licenseNumber: "",
+    yearsOfExperience: "",
+
+    governmentId: "",
+    medicalCertificate: "",
+    selfieImage: "",
+
     sameAs: "",
+
+    // GEOJSON LOCATION
+    location: {
+      type: "Point",
+      coordinates: []
+    },
     // Patient optional fields
     profilePic: "",
     phone: "",
   });
+
+  const getLocation = () => {
+
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported");
+      return;
+    }
+  
+    navigator.geolocation.getCurrentPosition(
+
+      (position) => {
+  
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+  
+        setFormData((prev) => ({
+          ...prev,
+          location: {
+            type: "Point",
+            coordinates: [longitude, latitude]
+          }
+        }));
+
+        setLocationReady(true);
+
+        setLocationMessage("Location captured successfully");
+  
+      },
+  
+      (error) => {
+        console.log(error);
+        setErrorMessage("Unable to fetch location");
+      }
+    );
+  };
+
+  useEffect(() => {
+    if (formData.role === "doctor") {
+      getLocation();
+    }
+  }, [formData.role]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -44,6 +102,16 @@ function Register() {
     setSuccessMessage("");
     setErrorMessage("");
 
+    if (
+      formData.role === "doctor" &&
+      formData.location.coordinates.length !== 2
+    ) {
+      setLoading(false);
+    
+      return setErrorMessage(
+        "Location access is required for doctors"
+      );
+    }
   
     try {
       const res = await axios.post(
@@ -86,7 +154,14 @@ function Register() {
           <div className="bg-red-100 text-red-700 p-3 rounded mb-4 text-center font-medium">
             {errorMessage}
           </div>
-        )}  
+        )} 
+
+        {locationMessage && (
+          <div className="bg-green-100 text-green-700 p-3 rounded mb-4 text-center">
+            {locationMessage}
+          </div>
+        )}
+
       <h2 className="text-2xl font-bold text-center mb-6">Register</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         
@@ -163,17 +238,40 @@ function Register() {
         {formData.role === "doctor" && (
           <>
             <div>
-              <label className="block text-sm font-medium mb-1">Medical Specialty</label>
-                <input
-                  type="text"
-                  name="medicalSpecialty"
-                  placeholder="Specialty"
-                  value={formData.medicalSpecialty}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border rounded-lg"
-                  required
-                />
-             </div>
+              <label className="block text-sm font-medium mb-1">
+                Medical Specialty
+              </label>
+
+              <select
+                name="medicalSpecialty"
+                value={formData.medicalSpecialty}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+                required
+              >
+                <option value="">Select Specialty</option>
+
+                <option value="Cardiologist">
+                  Cardiologist
+                </option>
+
+                <option value="Dentist">
+                  Dentist
+                </option>
+
+                <option value="Dermatologist">
+                  Dermatologist
+                </option>
+
+                <option value="Neurologist">
+                  Neurologist
+                </option>
+
+                <option value="Pediatrician">
+                  Pediatrician
+                </option>
+              </select>
+            </div>
 
             <div>
               <label className="block text-sm font-medium mb-1">Telephone</label>
@@ -215,16 +313,95 @@ function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Location</label>
-                <input
-                  type="text"
-                  name="location"
-                  placeholder="location e.g Lagos, UK etc"
-                  value={formData.location}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border rounded-lg"
-                  required
-                />
+              <label className="block text-sm font-medium mb-1">
+                Hospital Name
+              </label>
+
+              <input
+                type="text"
+                name="hospitalName"
+                placeholder="Hospital Name"
+                value={formData.hospitalName}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Medical License Number
+              </label>
+
+              <input
+                type="text"
+                name="licenseNumber"
+                placeholder="License Number"
+                value={formData.licenseNumber}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Years of Experience
+              </label>
+
+              <input
+                type="number"
+                name="yearsOfExperience"
+                placeholder="Years of experience"
+                value={formData.yearsOfExperience}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Government ID URL
+              </label>
+
+              <input
+                type="text"
+                name="governmentId"
+                placeholder="Government ID URL"
+                value={formData.governmentId}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Medical Certificate URL
+              </label>
+
+              <input
+                type="text"
+                name="medicalCertificate"
+                placeholder="Certificate URL"
+                value={formData.medicalCertificate}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Selfie Image URL
+              </label>
+
+              <input
+                type="text"
+                name="selfieImage"
+                placeholder="Selfie image URL"
+                value={formData.selfieImage}
+                onChange={handleChange}
+                className="w-full px-4 py-2 border rounded-lg"
+              />
             </div>
 
             <div>
@@ -304,6 +481,11 @@ function Register() {
               {loading ? <Loading /> : "Register"}
             </button> 
           </div>  
+
+          <p className="text-sm ml-3 text-gray-500 mt-2">
+            Doctor accounts require admin verification
+            before becoming publicly searchable.
+          </p>
 
           <div className="mt-2">
             <a
