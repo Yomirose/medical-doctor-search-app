@@ -40,7 +40,7 @@ async function searchDoctors(req, res) {
     const doctors = await Doctor.find(query)
       .populate("user", "name email");
 
-    console.log("Doctors found:", doctors.length);
+    // console.log("Doctors found:", doctors.length);
 
     res.status(200).json(doctors);
 

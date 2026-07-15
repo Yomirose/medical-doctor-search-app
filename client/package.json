@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
+    "@ronchalant/react-loading-overlay": "^1.1.0",
     "axios": "^1.15.0",
     "express-rate-limit": "^8.4.1",
     "framer-motion": "^12.26.2",

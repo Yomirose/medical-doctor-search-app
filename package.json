@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@ronchalant/react-loading-overlay": "^1.1.0",
+    "react-loading-overlay": "^1.0.1"
+  }
+}
