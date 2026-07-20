@@ -2,11 +2,12 @@ const Doctor = require("../models/Doctor");
 
 async function searchDoctors(req, res) {
   try {
+
     const {
       longitude,
       latitude,
       specialty,
-      distance = 10000
+      distance = 10000 // 10km default
     } = req.query;
 
     if (!longitude || !latitude) {
@@ -16,6 +17,9 @@ async function searchDoctors(req, res) {
     }
 
     const query = {
+      verificationStatus: "approved",
+      isVerified: true,
+
       location: {
         $near: {
           $geometry: {
@@ -25,32 +29,26 @@ async function searchDoctors(req, res) {
               Number(latitude)
             ]
           },
+
           $maxDistance: Number(distance)
         }
       }
     };
 
+    // specialty filter
     if (specialty) {
-      query.medicalSpecialty = {
-        $regex: specialty,
-        $options: "i"
-      };
+      query.medicalSpecialty = specialty;
     }
 
     const doctors = await Doctor.find(query)
       .populate("user", "name email");
 
-    // console.log("Doctors found:", doctors.length);
-
     res.status(200).json(doctors);
 
   } catch (error) {
-    console.error("SEARCH ERROR:", error);
-
     res.status(500).json({
       message: error.message
     });
   }
 }
-
 module.exports = searchDoctors;

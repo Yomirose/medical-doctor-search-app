@@ -6,8 +6,6 @@ const dotenv = require("dotenv");
 const userRoutes = require("./routes/userRoutes")
 const cookieParser = require("cookie-parser");
 
-
-
 dotenv.config();
 
 mongoose.connect(process.env.MONGO_URL)

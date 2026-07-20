@@ -3,6 +3,7 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
 import LoadingOverlay from 'react-loading-overlay';
+import Link from "next/link";
 
 function Page() {
   const [doctors, setDoctors] = useState<any[]>([]);
@@ -98,16 +99,6 @@ function Page() {
         .includes(search.toLowerCase())
   );
 
-  // if (loading) {
-  //   return (
-  //     <LoadingOverlay className="p-10 text-center">
-  //       active={isActive}
-  //       spinner
-  //       Loading doctors...
-  //     </LoadingOverlay>
-  //   );
-  // }
-
   return (
     <LoadingOverlay
       active={loading}
@@ -181,9 +172,11 @@ function Page() {
                   </p>
                 )}
 
-                <button className="mt-4 bg-primary text-white px-4 py-2 rounded w-full">
-                  Book Appointment
-                </button>
+                <Link href={`/appointment/${doctor._id}`}>
+                  <button className="mt-4 bg-primary text-white px-4 py-2 rounded w-full cursor-pointer hover:bg-blue-800 transition">
+                    Book Appointment
+                  </button>
+                </Link>
               </div>
             ))
           ) : (

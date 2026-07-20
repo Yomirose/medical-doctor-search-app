@@ -117,9 +117,12 @@ function Dashboard() {
             <h3 className="text-lg font-semibold">Book Appointment</h3>
           </div>
           <p className="text-gray-500">Schedule a visit with your preferred doctor.</p>
-          <button className="mt-4 bg-primary text-white px-4 py-2 rounded  hover:bg-blue-800 cursor-pointer transition w-full">
-            Book Now
-          </button>
+          
+          <Link href="/doctors">
+            <button className="mt-4 bg-primary text-white px-4 py-2 rounded  hover:bg-blue-800 cursor-pointer transition w-full">
+              Book Now
+            </button>
+          </Link>
         </div>
 
         {/* My Appointments */}

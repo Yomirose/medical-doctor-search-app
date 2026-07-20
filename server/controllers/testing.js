@@ -2,12 +2,11 @@
 
 // async function searchDoctors(req, res) {
 //   try {
-
 //     const {
 //       longitude,
 //       latitude,
 //       specialty,
-//       distance = 10000 // 10km default
+//       distance = 10000
 //     } = req.query;
 
 //     if (!longitude || !latitude) {
@@ -17,9 +16,6 @@
 //     }
 
 //     const query = {
-//       verificationStatus: "approved",
-//       isVerified: true,
-
 //       location: {
 //         $near: {
 //           $geometry: {
@@ -29,26 +25,33 @@
 //               Number(latitude)
 //             ]
 //           },
-
 //           $maxDistance: Number(distance)
 //         }
 //       }
 //     };
 
-//     // specialty filter
 //     if (specialty) {
-//       query.medicalSpecialty = specialty;
+//       query.medicalSpecialty = {
+//         $regex: specialty,
+//         $options: "i"
+//       };
 //     }
 
 //     const doctors = await Doctor.find(query)
 //       .populate("user", "name email");
 
+//     // console.log("Doctors found:", doctors.length);
+
 //     res.status(200).json(doctors);
 
 //   } catch (error) {
+//     console.error("SEARCH ERROR:", error);
+
 //     res.status(500).json({
 //       message: error.message
 //     });
 //   }
 // }
+
 // module.exports = searchDoctors;
+

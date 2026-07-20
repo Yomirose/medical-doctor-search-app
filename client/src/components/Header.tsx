@@ -30,7 +30,7 @@ function Header() {
         {/* Logo */}
         <Link href="/">
           <h1 className="text-primary text-2xl font-bold cursor-pointer">
-            <span className="text-black">E-</span>sheba
+            <span className="text-black">Care</span>Sphere
           </h1>
         </Link>
 

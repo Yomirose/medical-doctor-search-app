@@ -9,6 +9,8 @@ const isAdmin = require("../middleware/isAdmin");
 const protectData = require("../middleware/auth");
 const logoutUser = require("../controllers/logoutUser");
 const searchDoctors = require("../controllers/searchDoctors");
+const {createAppointment, getAllAppointments, getMyAppointments, getDoctorAppointments, 
+  updateAppointmentStatus, deleteAppointment} = require("../controllers/appointment");
 const rateLimit = require("express-rate-limit");
 
 const loginLimiter = rateLimit({
@@ -20,19 +22,24 @@ const loginLimiter = rateLimit({
 
 // ROUTES
 router.post("/register", register);
-
 router.post("/login", loginLimiter, loginUser);
+router.post("/appointments", protectData, createAppointment);
+router.post("/logout", protectData, logoutUser);
 
 router.get("/all", protectData, isAdmin, getAllUser);
 router.get("/doctors", protectData, getAllDoctors);
 router.get("/patients", protectData, getAllPatients);
 router.get("/search-doctors", searchDoctors);
+router.post("/appointments", protectData, createAppointment);
+router.get("/appointments", protectData, getAllAppointments);
+router.get("/appointments/me", protectData, getMyAppointments);
+router.get("/appointments/doctor", protectData, getDoctorAppointments);
 
-router.delete("/users/:id", protectData, isAdmin, deleteUser)
+router.delete("/users/:id", protectData, isAdmin, deleteUser);
+router.delete("/appointments/:id", protectData, deleteAppointment);
 
-router.put("/update/:id", updateUser)
-
-router.post("/logout", protectData, logoutUser);
+router.put("/update/:id", updateUser);
+router.put("/appointments/:id", protectData, updateAppointmentStatus);
 
 
 
